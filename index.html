@@ -209,6 +209,59 @@ button:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid
 .nav .in.two{grid-template-columns:repeat(2,1fr)}
 .vals.mid{grid-template-columns:repeat(auto-fill,minmax(100px,1fr))}
 
+/* stock: make chips and colour band. Each make has its own colour; a new make gets an outlined chip */
+.bchips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.bchip{font-size:12.5px;padding:2px 8px;border-radius:6px;background:transparent;color:var(--ink);border:1px solid var(--line2);font-weight:500;letter-spacing:.01em}
+.bchip b{font-weight:700;margin-left:2px}
+.dot{background:transparent;box-shadow:inset 0 0 0 2px var(--line2)}
+.list .item.banded{position:relative;padding-left:22px}
+.list .item.banded::before{content:"";position:absolute;left:0;top:0;bottom:0;width:7px;background:var(--mk,var(--line2))}
+.list .item.banded.multi::before{background:repeating-linear-gradient(180deg,var(--line2) 0 6px,transparent 6px 10px)}
+.val .vn{display:block;font-size:11px;color:var(--muted);font-weight:500;margin-left:6px}
+.bchip.mk-abb,.spec.make.mk-abb,.dot.mk-abb{background:#D0202A;color:#fff;border-color:#D0202A;box-shadow:none}
+.item.mk-abb,.pitem.mk-abb{--mk:#D0202A}
+.bchip.mk-bonfiglioli,.spec.make.mk-bonfiglioli,.dot.mk-bonfiglioli{background:#12307A;color:#fff;border-color:#12307A;box-shadow:none}
+.item.mk-bonfiglioli,.pitem.mk-bonfiglioli{--mk:#12307A}
+.bchip.mk-cgpower,.spec.make.mk-cgpower,.dot.mk-cgpower{background:#1E8A3E;color:#fff;border-color:#1E8A3E;box-shadow:none}
+.item.mk-cgpower,.pitem.mk-cgpower{--mk:#1E8A3E}
+.bchip.mk-marathon,.spec.make.mk-marathon,.dot.mk-marathon{background:#5BB8E8;color:#0B2A3A;border-color:#5BB8E8;box-shadow:none}
+.item.mk-marathon,.pitem.mk-marathon{--mk:#5BB8E8}
+.bchip.mk-hindustan,.spec.make.mk-hindustan,.dot.mk-hindustan{background:#000;color:#fff;border-color:#000;box-shadow:none}
+.item.mk-hindustan,.pitem.mk-hindustan{--mk:#000}
+.bchip.mk-havells,.spec.make.mk-havells,.dot.mk-havells{background:#F47B20;color:#1E1206;border-color:#F47B20;box-shadow:none}
+.item.mk-havells,.pitem.mk-havells{--mk:#F47B20}
+.bchip.mk-siemens,.spec.make.mk-siemens,.dot.mk-siemens{background:#9BE07A;color:#14300A;border-color:#9BE07A;box-shadow:none}
+.item.mk-siemens,.pitem.mk-siemens{--mk:#9BE07A}
+.bchip.mk-lhp,.spec.make.mk-lhp,.dot.mk-lhp{background:#F5C800;color:#2A2200;border-color:#F5C800;box-shadow:none}
+.item.mk-lhp,.pitem.mk-lhp{--mk:#F5C800}
+.bchip.mk-weg,.spec.make.mk-weg,.dot.mk-weg{background:#555B61;color:#fff;border-color:#555B61;box-shadow:none}
+.item.mk-weg,.pitem.mk-weg{--mk:#555B61}
+.bchip.mk-remi,.spec.make.mk-remi,.dot.mk-remi{background:#7B4A26;color:#fff;border-color:#7B4A26;box-shadow:none}
+.item.mk-remi,.pitem.mk-remi{--mk:#7B4A26}
+.bchip.mk-motorvario,.spec.make.mk-motorvario,.dot.mk-motorvario{background:#6B3FA8;color:#fff;border-color:#6B3FA8;box-shadow:none}
+.item.mk-motorvario,.pitem.mk-motorvario{--mk:#6B3FA8}
+.bchip.mk-transvario,.spec.make.mk-transvario,.dot.mk-transvario{background:#C2187A;color:#fff;border-color:#C2187A;box-shadow:none}
+.item.mk-transvario,.pitem.mk-transvario{--mk:#C2187A}
+.bchip.mk-bonvario,.spec.make.mk-bonvario,.dot.mk-bonvario{background:#0E8A8C;color:#fff;border-color:#0E8A8C;box-shadow:none}
+.item.mk-bonvario,.pitem.mk-bonvario{--mk:#0E8A8C}
+.bchip.mk-pbl,.spec.make.mk-pbl,.dot.mk-pbl{background:#C9B5F0;color:#22104A;border-color:#C9B5F0;box-shadow:none}
+.item.mk-pbl,.pitem.mk-pbl{--mk:#C9B5F0}
+.bchip.mk-premium,.spec.make.mk-premium,.dot.mk-premium{background:#7F8A1C;color:#fff;border-color:#7F8A1C;box-shadow:none}
+.item.mk-premium,.pitem.mk-premium{--mk:#7F8A1C}
+.bchip.mk-vinay,.spec.make.mk-vinay,.dot.mk-vinay{background:#F6A7C6;color:#3A0A20;border-color:#F6A7C6;box-shadow:none}
+.item.mk-vinay,.pitem.mk-vinay{--mk:#F6A7C6}
+.bchip.mk-vijay,.spec.make.mk-vijay,.dot.mk-vijay{background:#DCC89E;color:#2E2410;border-color:#DCC89E;box-shadow:none}
+.item.mk-vijay,.pitem.mk-vijay{--mk:#DCC89E}
+.bchip.mk-altra,.spec.make.mk-altra,.dot.mk-altra{background:#7FE0D0;color:#0A2E29;border-color:#7FE0D0;box-shadow:none}
+.item.mk-altra,.pitem.mk-altra{--mk:#7FE0D0}
+.bchip.mk-bbl,.spec.make.mk-bbl,.dot.mk-bbl{background:#7C1530;color:#fff;border-color:#7C1530;box-shadow:none}
+.item.mk-bbl,.pitem.mk-bbl{--mk:#7C1530}
+.bchip.mk-primo,.spec.make.mk-primo,.dot.mk-primo{background:#4F6D8F;color:#fff;border-color:#4F6D8F;box-shadow:none}
+.item.mk-primo,.pitem.mk-primo{--mk:#4F6D8F}
+.bchip.mk-hindustan,.spec.make.mk-hindustan,.dot.mk-hindustan{box-shadow:inset 0 0 0 1px #5a6672}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]) .item.mk-bonfiglioli,.pitem.mk-bonfiglioli{--mk:#3D63C9} :root:not([data-theme="light"]) .item.mk-hindustan,.pitem.mk-hindustan{--mk:#8A96A3} :root:not([data-theme="light"]) .item.mk-weg,.pitem.mk-weg{--mk:#7A828A} :root:not([data-theme="light"]) .item.mk-remi,.pitem.mk-remi{--mk:#A0683E} :root:not([data-theme="light"]) .item.mk-motorvario,.pitem.mk-motorvario{--mk:#8E66CC} :root:not([data-theme="light"]) .item.mk-bbl,.pitem.mk-bbl{--mk:#A3284A} }
+:root[data-theme="dark"] .item.mk-bonfiglioli,.pitem.mk-bonfiglioli{--mk:#3D63C9} :root[data-theme="dark"] .item.mk-hindustan,.pitem.mk-hindustan{--mk:#8A96A3} :root[data-theme="dark"] .item.mk-weg,.pitem.mk-weg{--mk:#7A828A} :root[data-theme="dark"] .item.mk-remi,.pitem.mk-remi{--mk:#A0683E} :root[data-theme="dark"] .item.mk-motorvario,.pitem.mk-motorvario{--mk:#8E66CC} :root[data-theme="dark"] .item.mk-bbl,.pitem.mk-bbl{--mk:#A3284A}
+
 </style>
 </head>
 <body>
@@ -312,10 +365,10 @@ var StockCore = (function () {
     var stats = { rows: 0, counted: 0, skippedNoLocation: 0, skippedNoQty: 0, btb: 0, maxDate: null, minDate: null, problems: [] };
     function touch(group, key, fields, raw, qty, loc, brand) {
       var it = group[key];
-      if (!it) { it = group[key] = { f: fields, spell: {}, q: 0, g: {}, b: {} }; }
+      if (!it) { it = group[key] = { f: fields, spell: {}, q: 0, g: {}, b: {}, bg: {} }; }
       var sk = raw.join('\u0001'); it.spell[sk] = (it.spell[sk] || 0) + 1;
       it.q += qty; it.g[loc] = (it.g[loc] || 0) + qty;
-      if (brand) it.b[brand] = (it.b[brand] || 0) + qty;
+      if (brand) { it.b[brand] = (it.b[brand] || 0) + qty; var bg = it.bg[brand] || (it.bg[brand] = {}); bg[loc] = (bg[loc] || 0) + qty; }
     }
     for (var i = startIndex || 0; i < rows.length; i++) {
       var r = rows[i] || [];
@@ -363,7 +416,7 @@ var StockCore = (function () {
         var best = Object.keys(it.spell).sort(function (a, b) { return it.spell[b] - it.spell[a]; })[0].split('\u0001');
         var o = { q: it.q, g: godowns.map(function (g) { return it.g[g] || 0; }), b: {} };
         it.f.forEach(function (f, j) { o[f] = best[j]; });
-        Object.keys(it.b).forEach(function (b) { if (it.b[b]) o.b[b] = it.b[b]; });
+        o.bg = {}; Object.keys(it.b).forEach(function (b) { if (it.b[b]) { o.b[b] = it.b[b]; o.bg[b] = godowns.map(function (g) { return it.bg[b][g] || 0; }); } });
         return o;
       });
       out.sort(function (a, b) {
@@ -428,16 +481,16 @@ if (typeof module !== 'undefined') module.exports = StockCore;
   function gname(g) { return String(g).replace(/\s*-\s*/g, '-'); }
   function frame(v) { return v ? 'Frame ' + v : ''; }
   var TABS = [
-    { id: 'motor', label: 'Motor', fields: ['hp', 'pole', 'mtg', 'eff'], filters: ['hp', 'pole', 'mtg', 'eff'], hint: 'Search, e.g. 5 hp 4 pole b5',
+    { id: 'motor', label: 'Motor', fields: ['hp', 'pole', 'mtg', 'eff'], filters: ['brand', 'hp', 'pole', 'mtg', 'eff'], hint: 'Search, e.g. 5 hp 4 pole b5',
       big: function (it) { return it.hp + ' HP'; }, mid: function (it) { return it.pole ? it.pole + ' pole' : ''; }, specs: function (it) { return [it.mtg, it.eff]; } },
-    { id: 'special', label: 'Special', fields: ['special', 'frame', 'hp', 'pole', 'mtg', 'eff'], filters: ['special', 'hp', 'pole', 'frame', 'mtg', 'eff'], hint: 'Search, e.g. brake 2 hp',
+    { id: 'special', label: 'Special', fields: ['special', 'frame', 'hp', 'pole', 'mtg', 'eff'], filters: ['brand', 'special', 'hp', 'pole', 'frame', 'mtg', 'eff'], hint: 'Search, e.g. brake 2 hp',
       big: function (it) { return it.hp + ' HP'; }, mid: function (it) { return it.pole ? it.pole + ' pole' : ''; }, type: function (it) { return it.special; }, specs: function (it) { return [frame(it.frame), it.mtg, it.eff]; } },
-    { id: 'gearbox', label: 'Gearbox', fields: ['model', 'ratio', 'frame', 'mtg'], filters: ['model', 'ratio', 'frame', 'mtg'], hint: 'Search model, ratio or frame',
+    { id: 'gearbox', label: 'Gearbox', fields: ['model', 'ratio', 'frame', 'mtg'], filters: ['brand', 'model', 'ratio', 'frame', 'mtg'], hint: 'Search model, ratio or frame',
       big: function (it) { return it.model || 'No model'; }, mid: function (it) { return it.ratio ? 'Ratio ' + it.ratio : ''; }, specs: function (it) { return [frame(it.frame), it.mtg]; } },
     { id: 'gearmotor', label: 'Gear motor', fields: ['make', 'model', 'ratio', 'frame', 'hp', 'pole'], filters: ['make', 'model', 'hp', 'pole', 'ratio'], hint: 'Search model, make or HP',
       big: function (it) { return it.model || 'No model'; }, mid: function (it) { return it.ratio ? 'Ratio ' + it.ratio : ''; }, specs: function (it) { return [it.make, it.hp ? it.hp + ' HP' : '', it.pole ? it.pole + ' pole' : '', frame(it.frame)]; } }
   ];
-  var LABEL = { hp: 'HP', pole: 'Pole', mtg: 'Mounting', eff: 'Efficiency', special: 'Type', frame: 'Frame', make: 'Make', model: 'Model', ratio: 'Ratio' };
+  var LABEL = { brand: 'Make', hp: 'HP', pole: 'Pole', mtg: 'Mounting', eff: 'Efficiency', special: 'Type', frame: 'Frame', make: 'Make', model: 'Model', ratio: 'Ratio' };
   var state = { mode: 'stock', modeOpen: false, tab: 'motor', q: '', sel: {}, showZero: false, sheet: null, sheetNew: false, godowns: false, loading: false, msg: '' };
   var pst = { tab: 'motor', q: '', sel: { mount: 'B3', kind: 'Standard' }, sheet: null };
   var gst = { q: '', sel: {}, sheet: null };                       // gearbox price list   // Standard range is always on at start
@@ -460,10 +513,25 @@ if (typeof module !== 'undefined') module.exports = StockCore;
       return String(a).localeCompare(String(b));
     });
   }
+  // ---- make (brand) filter: an item's stock, godowns and makes, limited to the makes picked
+  function mkCls(m) { var k = String(m).toLowerCase().replace(/[^a-z]/g, ''); return 'mk-' + (k === 'hem' ? 'hindustan' : k); }
+  function pickedMakes() { return state.tab === 'gearmotor' ? [] : (state.sel.brand || []); }
+  function view(it) {
+    var pick = pickedMakes(); if (!pick.length) return it;
+    var v = { q: 0, g: it.g.map(function () { return 0; }), b: {} };
+    Object.keys(it.b).forEach(function (b) {
+      if (pick.indexOf(P(b)) < 0) return;
+      v.q += it.b[b]; v.b[b] = it.b[b];
+      (it.bg && it.bg[b] || []).forEach(function (q, i) { v.g[i] += q; });
+    });
+    return v;
+  }
   function matches(it, def, ignoreField) {
-    if (!state.showZero && it.q === 0) return false;
+    var pick = ignoreField === 'brand' ? [] : pickedMakes();
+    if (pick.length && !Object.keys(it.b).some(function (b) { return pick.indexOf(P(b)) >= 0 && it.b[b]; })) return false;
+    if (!state.showZero && (ignoreField === 'brand' ? it.q : view(it).q) === 0) return false;
     for (var f in state.sel) {
-      if (f === ignoreField || !state.sel[f] || !state.sel[f].length) continue;
+      if (f === 'brand' || f === ignoreField || !state.sel[f] || !state.sel[f].length) continue;
       if (def.fields.indexOf(f) < 0) continue;
       if (state.sel[f].indexOf(P(it[f])) < 0) return false;
     }
@@ -485,6 +553,12 @@ if (typeof module !== 'undefined') module.exports = StockCore;
   function selCount() { var n = 0; for (var f in state.sel) if (state.sel[f] && state.sel[f].length) n++; return n; }
   function valuesFor(def, items, f) {
     var vals = {};
+    if (f === 'brand') {
+      var tot = {};
+      items.forEach(function (it) { if (matches(it, def, 'brand')) Object.keys(it.b).forEach(function (b) { if (it.b[b]) tot[b] = (tot[b] || 0) + it.b[b]; }); });
+      (state.sel.brand || []).forEach(function (k) { if (!Object.keys(tot).some(function (b) { return P(b) === k; })) tot[k] = 0; });
+      return Object.keys(tot).sort(function (a, b) { return tot[b] - tot[a]; }).map(function (b) { return { k: P(b), v: b, n: tot[b] }; });
+    }
     items.forEach(function (it) { if (matches(it, def, f)) { var k = P(it[f]); if (k !== '' && !(k in vals)) vals[k] = it[f]; } });
     (state.sel[f] || []).forEach(function (k) { if (!(k in vals)) vals[k] = k; });
     return sortVals(Object.keys(vals).map(function (k) { return vals[k]; })).map(function (v) { return { k: P(v), v: v }; });
@@ -498,26 +572,29 @@ if (typeof module !== 'undefined') module.exports = StockCore;
     if (SOURCE === 'file') return { cls: 'file', text: 'File · ' + d };
     return { cls: '', text: 'Old copy · ' + d };
   }
-  function itemHtml(def, it) {
+  function itemHtml(def, it0) {
+    var it = Object.assign({}, it0, view(it0));
     var specs = (def.specs(it) || []).filter(Boolean);
     var type = def.type ? def.type(it) : '';
     var bins = STOCK.godowns.map(function (g, i) {
       var q = it.g[i]; if (!q) return '';
       return '<span class="bin' + (q < 0 ? ' neg' : '') + '"><span class="bl">' + esc(gname(g)) + '</span><span class="bq">' + fmt(q) + '</span></span>';
     }).join('');
-    var brands = Object.keys(it.b).sort().map(function (b) { return esc(b) + ' ' + fmt(it.b[b]); }).join(', ');
-    return '<li class="item' + (it.q < 0 ? ' neg' : it.q === 0 ? ' zero' : '') + '">' +
+    var bk = Object.keys(it.b).filter(function (b) { return it.b[b]; }).sort(function (a, b) { return it.b[b] - it.b[a]; });
+    var brands = bk.map(function (b) { return '<span class="bchip ' + mkCls(b) + '">' + esc(b) + ' <b>' + fmt(it.b[b]) + '</b></span>'; }).join('');
+    var band = bk.length === 1 ? ' banded ' + mkCls(bk[0]) : bk.length > 1 ? ' banded multi' : '';
+    return '<li class="item' + band + (it.q < 0 ? ' neg' : it.q === 0 ? ' zero' : '') + '">' +
       '<div class="ihead"><div class="ileft"><div class="iname"><span class="big">' + esc(def.big(it)) + '</span>' + (def.mid(it) ? '<span class="mid">' + esc(def.mid(it)) + '</span>' : '') + '</div>' +
       (type || specs.length ? '<div class="specs">' + (type ? '<span class="spec type">' + esc(type) + '</span>' : '') + specs.map(function (s) { return '<span class="spec">' + esc(s) + '</span>'; }).join('') + '</div>' : '') + '</div>' +
       '<div class="iqty">' + fmt(it.q) + '<small>pcs</small></div></div>' +
       (bins ? '<div class="where" aria-label="By godown">' + bins + '</div>' : '') +
-      (brands ? '<div class="brands">' + brands + '</div>' : '') + '</li>';
+      (brands ? '<div class="bchips">' + brands + '</div>' : '') + '</li>';
   }
   function render() {
     var def = tabDef();
     var items = STOCK ? (STOCK[def.id] || []) : [];
     var shown = items.filter(function (it) { return matches(it, def); });
-    var total = shown.reduce(function (s, it) { return s + it.q; }, 0);
+    var total = shown.reduce(function (s, it) { return s + view(it).q; }, 0);
     var st = status();
     if (state.mode === 'price') return renderPrice();
     var h = '<header class="bar pad">' + modeSwitch() +
@@ -535,7 +612,7 @@ if (typeof module !== 'undefined') module.exports = StockCore;
       h += '<div class="result pad"><div class="count' + (total < 0 ? ' neg' : '') + '"><b>' + fmt(total) + '</b> pcs in ' + fmt(shown.length) + (shown.length === 1 ? ' item' : ' items') + '</div>' +
         '<button type="button" class="linkbtn" id="gd-btn" aria-expanded="' + state.godowns + '">By godown' + ICON.down + '</button></div>';
       if (state.godowns) h += '<div class="totals pad">' + STOCK.godowns.map(function (g, i) {
-        var s = shown.reduce(function (a, it) { return a + (it.g[i] || 0); }, 0);
+        var s = shown.reduce(function (a, it) { return a + (view(it).g[i] || 0); }, 0);
         return s ? '<span class="bin' + (s < 0 ? ' neg' : '') + '"><span class="bl">' + esc(gname(g)) + '</span><span class="bq">' + fmt(s) + '</span></span>' : '';
       }).join('') + '</div>';
     }
@@ -925,10 +1002,10 @@ if (typeof module !== 'undefined') module.exports = StockCore;
         '<div class="btns"><button type="button" class="btn" id="save-url">Save link</button>' + (url ? '<button type="button" class="btn" id="clear-url">Use the normal link</button>' : '') + '</div></details></div>';
     } else {
       var f = state.sheet, vals = valuesFor(def, items, f), cur = state.sel[f] || [];
-      var wide = vals.some(function (o) { return String(o.v).length > 7; });
+      var wide = f === 'brand' || vals.some(function (o) { return String(o.v).length > 7; });
       h += '<div class="shead"><h2 id="sheet-title">' + LABEL[f] + '</h2><button type="button" class="iconbtn" id="close" aria-label="Close">' + ICON.x + '</button></div>' +
         '<div class="sbody"><div class="vals' + (wide ? ' wide' : '') + '">' + vals.map(function (o) {
-          return '<button type="button" class="val' + (cur.indexOf(o.k) >= 0 ? ' on' : '') + '" data-v="' + esc(o.k) + '" aria-pressed="' + (cur.indexOf(o.k) >= 0) + '">' + esc(o.v) + '</button>';
+          return '<button type="button" class="val' + (cur.indexOf(o.k) >= 0 ? ' on' : '') + '" data-v="' + esc(o.k) + '" aria-pressed="' + (cur.indexOf(o.k) >= 0) + '">' + (f === 'brand' ? '<i class="dot ' + mkCls(o.v) + '"></i>' + esc(o.v) + '<small class="vn">' + fmt(o.n) + ' pcs</small>' : esc(o.v)) + '</button>';
         }).join('') + '</div></div>' +
         '<div class="sfoot"><button type="button" class="btn" id="sheet-clear"' + (cur.length ? '' : ' disabled') + '>Clear</button><button type="button" class="btn primary" id="close2">Show ' + fmt(shown.length) + (shown.length === 1 ? ' item' : ' items') + '</button></div>';
     }
