@@ -20,14 +20,17 @@ def first_text(path):
         wb = openpyxl.load_workbook(path, read_only=True, data_only=True)
         out = ' '.join(wb.sheetnames)
         ws = wb.worksheets[0]
-        for r in ws.iter_rows(max_row=6, values_only=True): out += ' ' + ' '.join(str(c) for c in r if c is not None)
+        for r in ws.iter_rows(max_row=10, values_only=True): out += ' ' + ' '.join(str(c) for c in r if c is not None)
         return out
     return ''
 
 def which_make(path, text):
     t = text.upper(); n = os.path.basename(path).upper()
     if path.lower().endswith(('.xlsx', '.xlsm')):
-        return 'bonfiglioli' if 'TAB.2_BN_BE_BX' in t.replace(' ', '') else None   # BVN motor list; gearbox and other lists are not read
+        if 'TAB.2_BN_BE_BX' in t.replace(' ', ''): return 'bonfiglioli'            # BVN motor list
+        if 'BONFIGLIOLI MOTOR PRICE LIST' in ' '.join(t.split()): return 'bonfiglioli'   # NKE's own Bonfiglioli list
+        if re.search(r'\bAS_\d+_BASE\b', t): return 'bonfiglioli_as'             # AS series gearbox list
+        return None                                                               # other gearbox lists are not read yet
     if 'HAVELLS' in t: return 'havells'
     if 'HINDMOTORS' in t or 'HINDUSTAN' in t: return 'hindustan'
     if 'FRSM' in t.replace(' ', '') or ('ABB' in t and 'IEC LV MOTORS' in t): return 'abb'
@@ -36,7 +39,7 @@ def which_make(path, text):
     return None
 
 MAKE_NAME = {'havells': 'Havells', 'hindustan': 'Hindustan', 'abb': 'ABB', 'cg': 'CG Power', 'marathon': 'Marathon', 'bonfiglioli': 'Bonfiglioli'}
-MIN_PRICES = {'bonfiglioli': 20}     # the BVN sheet is short: 4 pole only
+MIN_PRICES = {'bonfiglioli': 20}     # Bonfiglioli lists are short
 ORDER = ['abb', 'cg', 'havells', 'hindustan', 'marathon', 'bonfiglioli']
 
 # Ranges left out of the app: one phrase per line in pricelists/leave-out.txt (a section whose name contains it is dropped)
@@ -127,10 +130,44 @@ for key in ORDER:
     if label not in old: notes.append(f'{label}: added, {len(rows)} prices')
     if not rows: makes.pop(); notes.append(f'{label}: every range of this make is in leave-out.txt, so it is not shown')
 
+# ---- gearboxes
+GEARBOX_READERS = {'bonfiglioli_as': ('Bonfiglioli', 'AS')}
+old_gb = {}
+if os.path.exists(OUT):
+    try:
+        for g in json.load(open(OUT)).get('gearboxes', []): old_gb[(g['make'], g['series'])] = g
+    except Exception: pass
+gearboxes = []
+for key, (gmake, gseries) in GEARBOX_READERS.items():
+    paths = found.get(key)
+    label = f'{gmake} {gseries} gearboxes'
+    prev = old_gb.get((gmake, gseries))
+    if not paths:
+        if prev: gearboxes.append(prev); errors.append(f'{label}: the price list file is no longer in the pricelists folder; the old prices are kept')
+        continue
+    path = sorted(paths)[-1]
+    tmp = tempfile.mktemp(suffix='.json')
+    r = subprocess.run([sys.executable, os.path.join(READERS, key + '.py'), path, tmp], capture_output=True, text=True)
+    if r.returncode != 0 or not os.path.exists(tmp):
+        errors.append(f'{label}: could not read {os.path.basename(path)}'); gearboxes += [prev] if prev else []; continue
+    g = json.load(open(tmp)); g['file'] = 'pricelists/' + os.path.basename(path)
+    problem = None
+    if len(g['rows']) < 20: problem = f'only {len(g["rows"])} prices were found'
+    elif prev and not FORCE:
+        pr = {(x['model'], x['frame']): x['price'] for x in prev['rows']}
+        if len(g['rows']) < 0.7 * len(pr): problem = f'{len(g["rows"])} prices found, the old list had {len(pr)}'
+        else:
+            ratios = [x['price'] / pr[(x['model'], x['frame'])] for x in g['rows'] if (x['model'], x['frame']) in pr]
+            if len(ratios) >= 20 and not 0.7 <= statistics.median(ratios) <= 1.5: problem = f'prices changed by {round((statistics.median(ratios) - 1) * 100)}% on average, which looks wrong'
+    if problem:
+        errors.append(f'{label} ({g["source"]}): {problem}. The old prices are kept.'); gearboxes += [prev] if prev else []; continue
+    gearboxes.append(g); notes.append(f'{label}: {len(g["rows"])} prices')
+
 out = {'generated': datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=5, minutes=30))).isoformat(timespec='minutes'),
-       'makes': makes, 'errors': errors}
+       'makes': makes, 'gearboxes': gearboxes, 'errors': errors}
 json.dump(out, open(OUT, 'w'), separators=(',', ':'))
 for n in notes: print(n)
 for e in errors: print('::error::' + e)
+print('gearboxes:', ', '.join(f'{g["make"]} {g["series"]} ({len(g["rows"])})' for g in gearboxes) or 'none')
 print('prices.json:', ', '.join(f'{m["make"]} {m["list"]} ({sum(len(s["rows"]) for s in m["sections"])})' for m in makes))
 sys.exit(1 if errors else 0)
