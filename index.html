@@ -206,6 +206,8 @@ button:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid
 @media (prefers-color-scheme: dark){ :root:not([data-theme="light"]) .pitem.mk-hindustan{--mk:#8A96A3} :root:not([data-theme="light"]) .pitem.mk-bonfiglioli{--mk:#3D63C9} }
 :root[data-theme="dark"] .pitem.mk-hindustan{--mk:#8A96A3}:root[data-theme="dark"] .pitem.mk-bonfiglioli{--mk:#3D63C9}
 @media (min-width:600px){ .list.plist .pitem:first-child::before{border-top-left-radius:11px} .list.plist .pitem:last-child::before{border-bottom-left-radius:11px} }
+.nav .in.two{grid-template-columns:repeat(2,1fr)}
+.vals.mid{grid-template-columns:repeat(auto-fill,minmax(100px,1fr))}
 
 </style>
 </head>
@@ -437,7 +439,8 @@ if (typeof module !== 'undefined') module.exports = StockCore;
   ];
   var LABEL = { hp: 'HP', pole: 'Pole', mtg: 'Mounting', eff: 'Efficiency', special: 'Type', frame: 'Frame', make: 'Make', model: 'Model', ratio: 'Ratio' };
   var state = { mode: 'stock', modeOpen: false, tab: 'motor', q: '', sel: {}, showZero: false, sheet: null, sheetNew: false, godowns: false, loading: false, msg: '' };
-  var pst = { q: '', sel: { mount: 'B3', kind: 'Standard' }, sheet: null };   // Standard range is always on at start
+  var pst = { tab: 'motor', q: '', sel: { mount: 'B3', kind: 'Standard' }, sheet: null };
+  var gst = { q: '', sel: {}, sheet: null };                       // gearbox price list   // Standard range is always on at start
   function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
   function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
   function lsDel(k) { try { localStorage.removeItem(k); } catch (e) {} }
@@ -575,9 +578,11 @@ if (typeof module !== 'undefined') module.exports = StockCore;
   /* ---------------- Price list ---------------- */
   // Price lists come from prices.json on the website (built from the PDFs in the pricelists folder).
   var PRICES = null, PRICE_SRC = '', PRICE_ERR = '', pLoading = false;
+  var GBOX = [];
   function asMakes(d) { return !d ? null : Array.isArray(d) ? d : (d.makes || null); }
-  try { PRICES = asMakes(JSON.parse(($('#price-data') || {}).textContent || 'null')); if (PRICES) PRICE_SRC = 'built-in'; } catch (e) { PRICES = null; }
-  try { var pc = JSON.parse(lsGet('nke-prices-cache') || 'null'); if (pc && asMakes(pc)) { PRICES = asMakes(pc); PRICE_SRC = 'saved'; } } catch (e) {}
+  function asGear(d) { return d && !Array.isArray(d) && Array.isArray(d.gearboxes) ? d.gearboxes : []; }
+  try { var pd = JSON.parse(($('#price-data') || {}).textContent || 'null'); PRICES = asMakes(pd); GBOX = asGear(pd); if (PRICES) PRICE_SRC = 'built-in'; } catch (e) { PRICES = null; }
+  try { var pc = JSON.parse(lsGet('nke-prices-cache') || 'null'); if (pc && asMakes(pc)) { PRICES = asMakes(pc); GBOX = asGear(pc); PRICE_SRC = 'saved'; } } catch (e) {}
   var PITEMS = [];
   function rupees(n) { return '₹' + Math.round(n).toLocaleString('en-IN'); }
   function frameNo(f) { var m = String(f || '').match(/\d+/); return m ? +m[0] : 0; }
@@ -671,6 +676,7 @@ if (typeof module !== 'undefined') module.exports = StockCore;
       (r.note ? '<div class="brands pnote">' + esc(r.note) + '</div>' : '') + '</li>';
   }
   function renderPrice() {
+    if (pst.tab === 'gearbox') return renderGearPrice();
     var shown = PITEMS.filter(function (it) { return pMatch(it); });
     var compare = !pst.sel.make;
     shown.sort(function (a, b) {
@@ -717,6 +723,7 @@ if (typeof module !== 'undefined') module.exports = StockCore;
           (mk.pdf && mk.extras_page ? ' <a href="' + esc(mk.pdf) + '#page=' + mk.extras_page + '" target="_blank" rel="noopener">Other extras</a>' : '') + '</p>';
       }).join('') + '</div>';
     }
+    h += priceNav();
     if (pst.sheet) h += renderPriceSheet(shown);
     document.body.classList.toggle('locked', !!pst.sheet);
     app.innerHTML = h;
@@ -757,17 +764,134 @@ if (typeof module !== 'undefined') module.exports = StockCore;
       return r.json();
     }).then(function (d) {
       var mk = asMakes(d); if (!mk || !mk.length) throw new Error('the price file is empty.');
-      PRICES = mk; PRICE_SRC = 'live'; PRICE_ERR = ''; lsSet('nke-prices-cache', JSON.stringify(d)); buildPriceItems();
+      PRICES = mk; GBOX = asGear(d); PRICE_SRC = 'live'; PRICE_ERR = ''; lsSet('nke-prices-cache', JSON.stringify(d)); buildPriceItems(); buildGearItems();
     }).catch(function (e) {
       PRICE_ERR = 'Could not download the price lists: ' + (e instanceof TypeError ? 'no internet connection.' : e.message);
     }).then(function () { pLoading = false; if (state.mode === 'price') render(); });
+  }
+
+  /* ---- price list: gearboxes ---- */
+  var GITEMS = [];
+  var GFIL = [{ f: 'gsize', label: 'Model' }, { f: 'vtype', label: 'Type' }, { f: 'frame', label: 'Frame' }, { f: 'make', label: 'Make' }, { f: 'series', label: 'Series' }];
+  function gFrameLabel(v) { return v === 'HS' ? 'HS (solid input)' : 'Frame ' + v; }
+  function buildGearItems() {
+    GITEMS = [];
+    (GBOX || []).forEach(function (g) {
+      (g.rows || []).forEach(function (r) {
+        GITEMS.push({ g: g, r: r, make: g.make, series: r.series || g.series, model: r.model, frame: String(r.frame),
+          gsize: (r.series || g.series) + ' ' + r.size, vtype: (r.stages === 3 ? 'D' : '') + r.variant,
+          order: [num0(r.size), r.stages || 2, ['P', 'F', 'R', 'PR', 'U'].indexOf(r.variant), r.frame === 'HS' ? 0 : num0(r.frame)] });
+      });
+    });
+  }
+  buildGearItems();
+  function gMatch(it, ignore) {
+    for (var i = 0; i < GFIL.length; i++) { var f = GFIL[i].f; if (f !== ignore && gst.sel[f] && String(it[f]) !== gst.sel[f]) return false; }
+    if (gst.q) {
+      // "as 30 dp 80": a last word that is a frame (63 and up) or HS is the frame; the rest is the start of the type
+      var words = gst.q.toUpperCase().replace(/FRAME/g, ' ').trim().split(/\s+/), frame = null;
+      if (words.length > 1 && /^(HS|\d{2,3})$/.test(words[words.length - 1]) && (words[words.length - 1] === 'HS' || +words[words.length - 1] >= 56)) frame = words.pop();
+      var want = words.join(''), model = it.model.replace(/\s/g, '').toUpperCase();
+      if (frame && it.frame !== frame) return false;
+      if (want && model.indexOf(want) !== 0 && (it.make + it.series).toUpperCase().replace(/\s/g, '').indexOf(want) < 0 && !(words.length === 1 && it.frame === want)) return false;
+    }
+    return true;
+  }
+  function gValues(f) {
+    var seen = {}, out = [];
+    GITEMS.forEach(function (it) { var v = String(it[f]); if (v && gMatch(it, f) && !seen[v]) { seen[v] = it; out.push(v); } });
+    if (gst.sel[f] && !seen[gst.sel[f]]) out.push(gst.sel[f]);
+    var VORDER = ['P', 'F', 'R', 'PR', 'U', 'DP', 'DF', 'DR', 'DPR', 'DU'];
+    if (f === 'gsize') out.sort(function (a, b) { return num0(a.replace(/\D+/g, '')) - num0(b.replace(/\D+/g, '')); });
+    else if (f === 'vtype') out.sort(function (a, b) { return VORDER.indexOf(a) - VORDER.indexOf(b); });
+    else if (f === 'frame') out.sort(function (a, b) { return (a === 'HS' ? 0 : num0(a)) - (b === 'HS' ? 0 : num0(b)); });
+    else out.sort();
+    return out;
+  }
+  function gearCard(it) {
+    var r = it.r, g = it.g;
+    return '<li class="item pitem ' + makeCls(it.make) + '">' +
+      '<div class="ihead"><div class="ileft"><div class="iname"><span class="big">' + esc(r.model) + '</span><span class="mid">' + esc(gFrameLabel(it.frame)) + '</span></div>' +
+      '<div class="specs"><span class="spec make ' + makeCls(it.make) + '">' + esc(it.make) + '</span><span class="spec type">' + (r.stages || 2) + ' stage</span>' +
+      (r.frame === 'HS' ? '' : '<span class="spec">Motor adapter</span>') + '</div></div>' +
+      '<div class="iqty price">' + rupees(r.price) + '<small>list price</small></div></div>' +
+      '<div class="brands">' + esc(g.list || g.series) + (g.date ? ' · from ' + esc(fmtDate(g.date, true)) : '') + '</div></li>';
+  }
+  function priceNav() {
+    var nm = (PITEMS || []).filter(function (it) { return it.kind === 'Standard'; }).length, ng = GITEMS.length;
+    return '<nav class="nav" aria-label="Price list type"><div class="in two">' +
+      '<button type="button" class="' + (pst.tab === 'motor' ? 'on' : '') + '" data-ptab="motor"' + (pst.tab === 'motor' ? ' aria-current="page"' : '') + '>Motor<span class="n">' + fmt(nm) + ' prices</span></button>' +
+      '<button type="button" class="' + (pst.tab === 'gearbox' ? 'on' : '') + '" data-ptab="gearbox"' + (pst.tab === 'gearbox' ? ' aria-current="page"' : '') + '>Gearbox<span class="n">' + fmt(ng) + ' prices</span></button></div></nav>';
+  }
+  function renderGearPrice() {
+    var shown = GITEMS.filter(function (it) { return gMatch(it); });
+    shown.sort(function (a, b) { for (var i = 0; i < a.order.length; i++) if (a.order[i] !== b.order[i]) return a.order[i] - b.order[i]; return 0; });
+    var multi = { make: gValues('make').length > 1 || !!gst.sel.make, series: gValues('series').length > 1 || !!gst.sel.series };
+    var lists = (GBOX || []).map(function (g) { return g.make + ' ' + g.series; });
+    var h = '<header class="bar pad">' + modeSwitch() + '<button type="button" class="status ' + (PRICE_SRC === 'live' ? 'live' : PRICE_SRC === 'saved' ? 'cache' : '') + '" id="plist-btn" aria-label="About these price lists"><i></i>' + esc(lists.length === 1 ? lists[0] : lists.length + ' lists') + '</button></header>';
+    h += '<div class="dock pad"><div class="search">' + ICON.search + '<input id="gq" type="search" inputmode="search" enterkeyhint="search" placeholder="Search, e.g. AS 30 DP 80" value="' + esc(gst.q) + '" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" aria-label="Search gearbox prices">' +
+      (gst.q ? '<button type="button" class="clear" id="gclear-q" aria-label="Clear search">' + ICON.x + '</button>' : '') + '</div>' +
+      '<div class="filters" role="toolbar" aria-label="Filters">' + GFIL.filter(function (x) { return x.f === 'gsize' || x.f === 'vtype' || x.f === 'frame' || multi[x.f]; }).map(function (x) {
+        var v = gst.sel[x.f];
+        return '<button type="button" class="fbtn' + (v ? ' on' : '') + '" data-gopen="' + x.f + '">' + esc(!v ? x.label : x.f === 'frame' ? gFrameLabel(v) : v) + ICON.down + '</button>';
+      }).join('') + (gst.q || Object.keys(gst.sel).some(function (k) { return gst.sel[k]; }) ? '<button type="button" class="fbtn reset" id="greset">Clear all</button>' : '') + '</div></div>';
+    if (!GITEMS.length) {
+      h += '<div class="empty"><h2>' + (pLoading ? 'Loading price lists…' : 'No gearbox price lists yet') + '</h2><p>' + (pLoading ? '' : 'Gearbox prices appear here once their list is in the pricelists folder on the website.') + '</p></div>';
+    } else if (!shown.length) {
+      h += '<div class="empty"><h2>No price found</h2><p>This type cannot take that frame, or nothing matches the search. Pick another frame or clear a filter.</p><button type="button" class="btn" id="greset2">Clear filters</button></div>';
+    } else {
+      h += '<div class="result pad"><div class="count"><b>' + fmt(shown.length) + '</b> ' + (shown.length === 1 ? 'price' : 'prices') + '</div></div>';
+      h += '<ul class="list plist">' + shown.slice(0, 200).map(gearCard).join('') + '</ul>' +
+        (shown.length > 200 ? '<p class="more">Showing 200 of ' + fmt(shown.length) + '. Pick a type or frame to narrow down.</p>' : '');
+      h += '<div class="pnotes pad">' + (GBOX || []).map(function (g) {
+        return '<p><b>' + esc(g.make) + ' ' + esc(g.list || g.series) + '</b>' + (g.date ? ', from ' + esc(fmtDate(g.date, true)) : '') + '. List prices; ' + esc(g.tax || 'GST extra') + '. HS = solid input shaft; a frame number = motor adapter for that motor frame. Options (PV, LO, CC, AC) are not included.</p>';
+      }).join('') + '</div>';
+    }
+    h += priceNav();
+    if (gst.sheet) {
+      var anim = gst.sheetNew ? ' enter' : '', f = gst.sheet, d = GFIL.filter(function (x) { return x.f === f; })[0], vals = gValues(f), cur = gst.sel[f] || '';
+      h += '<div class="scrim' + anim + '" id="gscrim"></div><section class="sheet' + anim + '" role="dialog" aria-modal="true" aria-labelledby="sheet-title">' +
+        '<div class="shead"><h2 id="sheet-title">' + d.label + '</h2><button type="button" class="iconbtn" id="gclose" aria-label="Close">' + ICON.x + '</button></div>' +
+        '<div class="sbody"><div class="vals' + (f === 'frame' || f === 'vtype' ? ' num' : f === 'gsize' ? ' mid' : ' wide') + '">' + vals.map(function (v) {
+          return '<button type="button" class="val' + (cur === v ? ' on' : '') + '" data-gv="' + esc(v) + '" aria-pressed="' + (cur === v) + '">' + esc(f === 'frame' && v === 'HS' ? 'HS' : v) + '</button>';
+        }).join('') + '</div></div>' +
+        '<div class="sfoot"><button type="button" class="btn" id="gsheet-clear"' + (cur ? '' : ' disabled') + '>Any ' + d.label.toLowerCase() + '</button></div></section>';
+    }
+    document.body.classList.toggle('locked', !!gst.sheet);
+    app.innerHTML = h;
+    gst.sheetNew = false;
+    bindGear(); bindPriceNav(); bindMode();
+    on('plist-btn', function () { pst.tab = 'motor'; pOpen('about'); });
+  }
+  function gOpen(f) { gst.sheet = f; gst.sheetNew = true; render(); var b = $('.sheet .val.on') || $('.sheet button'); if (b) try { b.focus({ preventScroll: true }); } catch (e) {} }
+  function gClose() { var f = gst.sheet; gst.sheet = null; render(); var b = $('.fbtn[data-gopen="' + f + '"]'); if (b) try { b.focus({ preventScroll: true }); } catch (e) {} }
+  function gReset() { gst.q = ''; gst.sel = {}; render(); }
+  function bindGear() {
+    var q = $('#gq'); if (q) q.oninput = function () { gst.q = q.value; var pos = q.selectionStart, y = window.scrollY; render(); var nq = $('#gq'); nq.focus({ preventScroll: true }); try { nq.setSelectionRange(pos, pos); } catch (e) {} window.scrollTo(0, Math.min(y, document.documentElement.scrollHeight)); };
+    if (q) q.onkeydown = function (e) { if (e.key === 'Enter') q.blur(); };
+    on('gclear-q', function () { gst.q = ''; render(); var nq = $('#gq'); if (nq) nq.focus(); });
+    app.querySelectorAll('.fbtn[data-gopen]').forEach(function (b) { b.onclick = function () { gOpen(b.dataset.gopen); }; });
+    on('greset', gReset); on('greset2', gReset);
+    on('gscrim', gClose); on('gclose', gClose);
+    on('gsheet-clear', function () { delete gst.sel[gst.sheet]; gClose(); });
+    app.querySelectorAll('.sheet .val[data-gv]').forEach(function (b) { b.onclick = function () {
+      var f = gst.sheet, v = b.dataset.gv;
+      if (gst.sel[f] === v) delete gst.sel[f]; else gst.sel[f] = v;
+      gClose();
+    }; });
+  }
+  function bindPriceNav() {
+    app.querySelectorAll('.nav button[data-ptab]').forEach(function (b) { b.onclick = function () {
+      if (pst.tab !== b.dataset.ptab) { pst.tab = b.dataset.ptab; pst.sheet = null; gst.sheet = null; render(); }
+      window.scrollTo(0, 0);
+    }; });
   }
   function bindPrice() {
     var q = $('#pq'); if (q) q.oninput = function () { pst.q = q.value; var pos = q.selectionStart, y = window.scrollY; render(); var nq = $('#pq'); nq.focus({ preventScroll: true }); try { nq.setSelectionRange(pos, pos); } catch (e) {} window.scrollTo(0, Math.min(y, document.documentElement.scrollHeight)); };
     if (q) q.onkeydown = function (e) { if (e.key === 'Enter') q.blur(); };
     on('pclear-q', function () { pst.q = ''; render(); var nq = $('#pq'); if (nq) nq.focus(); });
     app.querySelectorAll('.fbtn[data-popen]').forEach(function (b) { b.onclick = function () { pOpen(b.dataset.popen); }; });
-    on('preset', pReset); on('preset2', pReset);
+    on('preset', pReset); on('preset2', pReset); bindPriceNav();
     on('plist-btn', function () { pOpen('about'); });
     on('prefresh', function () { loadPrices(true); });
     on('pscrim', pClose); on('pclose', pClose);
@@ -842,6 +966,7 @@ if (typeof module !== 'undefined') module.exports = StockCore;
   document.addEventListener('keydown', function (e) {
     if (e.key !== 'Escape') return;
     if (state.modeOpen) { state.modeOpen = false; render(); var b = $('#mode-btn'); if (b) b.focus(); }
+    else if (state.mode === 'price' && pst.tab === 'gearbox' && gst.sheet) gClose();
     else if (state.mode === 'price' && pst.sheet) pClose();
     else if (state.sheet) closeSheet();
   });
